@@ -2,6 +2,7 @@
   import { relScore } from './lib/parse';
   import ResultCard from './lib/ResultCard.svelte';
   import type { FallbackLink, SearchResult } from './lib/types';
+  import { loadCrate, addToCrate, removeFromCrate, crateAsText, type CrateItem } from './lib/crate';
 
   const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
   const SUPPORTED_IMAGE_TYPES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
@@ -21,6 +22,8 @@
   let searching = $state(false);
   let searchError = $state('');
   let dragOver = $state(false);
+  let crate: CrateItem[] = $state(loadCrate());
+  let crateCopied = $state(false);
 
   // ---------- derived ----------
   // 正解度が高い順に並べ替え（同じURLは先頭のみ残す）＋ http(s) スキームだけ許可
@@ -150,6 +153,8 @@
       if (!res.ok) throw new Error('API error ' + res.status);
       const data = await res.json();
       results = data.results || [];
+      const top = [...results].sort((a, b) => relScore(b, title, artist) - relScore(a, title, artist))[0];
+      if (top && /^https?:\/\//i.test(top.url)) crate = addToCrate(crate, top);
     } catch (err) {
       console.error(err);
       searchError = '検索に失敗したよ… 時間をおいて再試行してね';
@@ -297,6 +302,29 @@
             <a class="fb-link" href={l.url} target="_blank" rel="noopener noreferrer">{l.name}</a>
           {/each}
         </div>
+      </div>
+    </section>
+  {/if}
+
+  {#if crate.length}
+    <section class="card" aria-label="クレート履歴">
+      <div class="crate-head">
+        <h2 class="results-title">🧺 クレート <span id="results-count">{crate.length}枚</span></h2>
+        <button class="fb-link" onclick={async () => { await navigator.clipboard.writeText(crateAsText(crate)); crateCopied = true; setTimeout(() => (crateCopied = false), 2000); }}>
+          {crateCopied ? 'コピーしたよ' : '全部コピー'}
+        </button>
+      </div>
+      <div class="crate-grid">
+        {#each crate as item (item.url)}
+          <div class="crate-item">
+            <a href={item.url} target="_blank" rel="noopener noreferrer" title="{item.artist} - {item.title}">
+              {#if item.thumb}<img src={item.thumb} alt="" loading="lazy">{:else}<div class="thumb-ph">♪</div>{/if}
+              <span class="crate-title">{item.title}</span>
+              <span class="crate-artist">{item.artist}</span>
+            </a>
+            <button class="crate-remove" aria-label="クレートから外す" onclick={() => (crate = removeFromCrate(crate, item.url))}>✕</button>
+          </div>
+        {/each}
       </div>
     </section>
   {/if}

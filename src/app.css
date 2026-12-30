@@ -337,3 +337,12 @@ kbd {
   .dz-status.busy { animation: none; }
   * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+
+.crate-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.crate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px; margin-top: 14px; }
+.crate-item { position: relative; }
+.crate-item a { display: grid; gap: 3px; color: inherit; text-decoration: none; }
+.crate-item img, .crate-item .thumb-ph { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-control); background: var(--navy); }
+.crate-title { overflow: hidden; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.crate-artist { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.crate-remove { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border: 0; border-radius: 9999px; background: rgb(0 0 0 / 55%); color: #fff; cursor: pointer; }
